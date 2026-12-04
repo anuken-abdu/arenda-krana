@@ -8,7 +8,7 @@ from data import *
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VER = "0311262000"
+VER = "0512260200"
 TODAY = date.today().isoformat()
 E = lambda s: html.escape(str(s), quote=True)
 PAGES = []
@@ -265,7 +265,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, prio="0.7", kw=""):
 <a class="ftr-ph" href="tel:{PHONE_TEL}" data-call>{PHONE_DISPLAY}</a></div>
 <div><h4>Автокраны</h4><ul>{"".join(f'<li><a href="{fleet_url(f)}">{f["t"]} тонн</a></li>' for f in FLEET)}</ul></div>
 <div><h4>Услуги</h4><ul>{"".join(f'<li><a href="/uslugi/{s["slug"]}/">{E(s["name"])}</a></li>' for s in SERVICES[:6])}</ul></div>
-<div><h4>Компания</h4><ul><li><a href="/o-kompanii/">О компании</a></li><li><a href="/raboty/">Наши работы</a></li><li><a href="/goroda/">Города</a></li><li><a href="/stati/">Статьи</a></li><li><a href="/kontakty/">Контакты</a></li><li><a href="/privacy-policy/">Политика конфиденциальности</a></li></ul></div>
+<div><h4>Компания</h4><ul><li><a href="/o-kompanii/">О компании</a></li><li><a href="/raboty/">Наши работы</a></li><li><a href="/goroda/">Города</a></li><li><a href="/stati/">Статьи</a></li><li><a href="/kontakty/">Контакты</a></li><li><a href="/prilozhenie/">Приложение на телефон</a></li><li><a href="/privacy-policy/">Политика конфиденциальности</a></li></ul></div>
 </div><div class="wrap ftr-b"><span>© {date.today().year} {BRAND}. Информация на сайте не является публичной офертой.</span>
 <a href="{DEV[1]}" target="_blank" rel="noopener">Разработка сайта — {DEV[0]}</a></div></footer>
 <div class="fab"><button class="fab-b" type="button" data-back aria-label="Назад" title="Назад">{ui("back")}</button><button class="fab-b" type="button" data-top aria-label="Наверх" title="Наверх">{ui("up")}</button></div>
@@ -429,6 +429,34 @@ def build_misc():
 <div class="btns"><a class="btn btn-y" href="/">На главную</a><a class="btn btn-l" href="/avtokrany/">Автокраны</a></div></div></section>'''
     page("/404", f"Страница не найдена — {BRAND}", "Страница не найдена.", body, prio="0")
 
+def build_app():
+    url = "/prilozhenie/"
+    tons = "".join(f'<button type="button" class="ton-b" data-ton="{f["t"]}" aria-pressed="false">{f["t"]} т</button>' for f in FLEET)
+    acts = f'''<div class="app-box"><p class="app-lb" id="tonL">Какой кран нужен</p><div class="ton-r" role="group" aria-labelledby="tonL">{tons}</div>
+<div class="app-act"><a class="btn btn-y" href="tel:{PHONE_TEL}" data-call>{ui("phone")}Позвонить</a>
+<button class="btn btn-w" type="button" id="appGeo" data-wa-geo>{ui("pin")}Объект здесь: отправить</button>
+<a class="btn btn-l" id="appWa" {wa_attr("Здравствуйте! Нужен автокран.")}>{ui("wa")}WhatsApp</a></div>
+<p class="app-st" id="appSt" role="status" aria-live="polite"></p></div>'''
+    inst = f'''<div class="inst"><button class="btn btn-y inst-b" type="button" id="instBtn" hidden>Установить приложение</button>
+<p class="inst-ok" id="instOk" hidden>Приложение установлено. Значок «{BRAND}» появился на главном экране телефона.</p>
+<div class="inst-g"><div><b>Android</b><p>Откройте эту страницу в Chrome и нажмите «Установить приложение». Если кнопки нет, откройте меню браузера (три точки справа вверху) и выберите «Установить приложение» или «Добавить на главный экран».</p></div>
+<div><b>iPhone</b><p>Откройте эту страницу в Safari, нажмите «Поделиться» внизу экрана и выберите «На экран Домой», затем «Добавить».</p></div>
+<div><b>Без магазинов</b><p>Не нужен Play Маркет или App Store. Приложение весит меньше мегабайта и обновляется само.</p></div></div></div>'''
+    feats = '<ul class="ticks app-f">' + "".join(f"<li>{ui('check')}{E(t)}</li>" for t in [
+        "Звонок диспетчеру одним нажатием, номер всегда под рукой",
+        "Выбор крана по тоннажу: 50, 70, 80, 100 или 400 тонн, заявка уходит в WhatsApp уже с нужным классом",
+        "Геолокация объекта: телефон сам определит точку, и мы увидим её на карте",
+        "Открывается даже при слабом интернете на объекте или трассе"]) + "</ul>"
+    afaq = [("Это платно?", "Нет, приложение бесплатное."),
+            ("Откуда устанавливать?", "Прямо с этой страницы, без Play Маркета и App Store. Установка занимает несколько секунд."),
+            ("Зачем приложению геолокация?", "Только чтобы отправить нам точку объекта на карте. Координаты передаются, когда вы сами нажимаете кнопку.")]
+    body = f'''<section class="phd app-hero"><div class="wrap">{crumbs_html([("Приложение", url)])}<div class="app-in">
+<h1 data-app="{BRAND}">Приложение «{BRAND}»</h1><p class="lead-t" data-app="Автокраны 50–400 тонн по всему Казахстану. Выберите тоннаж и отправьте заявку или точку объекта.">Аренда автокрана с телефона: выберите тоннаж, позвоните или отправьте заявку и геолокацию объекта в WhatsApp. Установите, чтобы номер всегда был под рукой.</p>{acts}</div></div></section>
+<div class="app-web">{sec("Установить на телефон", inst, "Бесплатно, без Play Маркета и App Store.")}
+{sec("Что умеет", feats, alt=True)}{sec("Вопросы", faq_html(afaq))}</div>'''
+    page(url, f"Приложение «{BRAND}» — аренда автокрана с телефона", f"Бесплатное приложение для аренды автокрана 50–400 тонн: звонок, заявка в WhatsApp и геолокация объекта в один тап. Установка без Play Маркета и App Store. {PHONE_DISPLAY}.",
+         body, [faq_schema(afaq)], crumbs=[("Приложение", url)], prio="0.5", kw="приложение")
+
 # ---------------------------------------------------------------- служебные файлы
 def build_files():
     PAGES[:] = [p for p in PAGES if p[0] != "/404"]
@@ -446,8 +474,16 @@ def build_files():
             "", "## Города"] + [f"- {c[1]}: {SITE_URL}{city_url(c[0])}" for c in CITIES] + [
             "", "## Частые вопросы"] + [f"- {q} {a}" for q, a in FAQ] + ["", "## Статьи"] + [f"- {a['title']}: {SITE_URL}/stati/{a['slug']}/" for a in ARTICLES]
     (DIST / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
-    (DIST / "site.webmanifest").write_text(json.dumps({"name": f"{BRAND} — аренда автокранов", "short_name": BRAND, "start_url": "/", "display": "standalone",
-        "background_color": "#0b0d0c", "theme_color": "#0b0d0c", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), encoding="utf-8")
+    icons = [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+             {"src": "/assets/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}, {"src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]
+    (DIST / "site.webmanifest").write_text(json.dumps({"id": "/prilozhenie/", "name": f"{BRAND} — аренда автокранов", "short_name": BRAND, "lang": "ru", "dir": "ltr",
+        "description": "Аренда автокранов 50–400 тонн по всему Казахстану: звонок, заявка в WhatsApp и геолокация объекта в один тап.",
+        "start_url": "/prilozhenie/?app=1", "scope": "/", "display": "standalone", "orientation": "portrait",
+        "background_color": "#0b0d0c", "theme_color": "#0b0d0c", "categories": ["business", "utilities"], "icons": icons,
+        "shortcuts": [{"name": "Позвонить", "short_name": "Позвонить", "url": "/prilozhenie/?do=call", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]},
+                      {"name": "Отправить геолокацию объекта", "short_name": "Геолокация", "url": "/prilozhenie/?do=geo", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]}]},
+        ensure_ascii=False), encoding="utf-8")
+    (DIST / "sw.js").write_text((ROOT / "src" / "sw.js").read_text(encoding="utf-8").replace("__VER__", VER), encoding="utf-8")
     # ассеты и база знаний для чата
     shutil.copytree(ROOT / "assets", DIST / "assets", dirs_exist_ok=True)
     css = (ROOT / "src" / "fonts.css").read_text(encoding="utf-8") + (ROOT / "src" / "styles.css").read_text(encoding="utf-8")
@@ -462,5 +498,5 @@ def build_files():
 if __name__ == "__main__":
     if DIST.exists(): shutil.rmtree(DIST)
     DIST.mkdir()
-    build_home(); build_fleet(); build_services(); build_cities(); build_articles(); build_works(); build_misc(); build_files()
+    build_home(); build_fleet(); build_services(); build_cities(); build_articles(); build_works(); build_misc(); build_app(); build_files()
     print("pages:", len(PAGES))

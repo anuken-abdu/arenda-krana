@@ -189,3 +189,71 @@
     setNav(false);
   });
 })();
+
+/* Аренда крана: приложение на телефон (установка, офлайн, тоннаж и геолокация в WhatsApp) */
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var CFG = window.CFG || {}, root = document.documentElement;
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (standalone && location.pathname.indexOf("/prilozhenie/") === 0) {
+    root.classList.add("is-app");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-app]"), function (el) { el.textContent = el.getAttribute("data-app"); });
+  }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+
+  /* установка */
+  var btn = $("#instBtn"), ok = $("#instOk"), deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; if (btn) btn.hidden = false; });
+  if (btn) btn.addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt(); deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () {
+    if (btn) btn.hidden = true; if (ok) ok.hidden = false;
+    if (typeof window.gtag === "function") try { window.gtag("event", "app_installed"); } catch (e) {}
+  });
+
+  /* тоннаж → текст заявки */
+  var ton = "", waA = $("#appWa"), st = $("#appSt"), geo = $("#appGeo");
+  function msg() { return "Здравствуйте! Нужен автокран" + (ton ? " " + ton + " тонн" : "") + "."; }
+  function waUrl(t) { return "https://wa.me/" + (CFG.wan || "") + "?text=" + encodeURIComponent(t); }
+  function sync() { if (waA) { waA.href = waUrl(msg()); waA.setAttribute("data-wa", msg()); } }
+  Array.prototype.forEach.call(document.querySelectorAll(".ton-b"), function (b, i, all) {
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      all.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      ton = on ? b.getAttribute("data-ton") : ""; sync();
+    });
+  });
+  sync();
+
+  /* геолокация объекта → WhatsApp */
+  function say(t) { if (st) st.textContent = t; }
+  function sendGeo() {
+    if (!geo) return;
+    if (!navigator.geolocation) { say("Телефон не отдаёт геолокацию. Позвоните или напишите адрес объекта в WhatsApp."); return; }
+    say("Определяем точку объекта…"); geo.disabled = true;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      geo.disabled = false;
+      var q = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6);
+      say("Готово. Открываем WhatsApp, останется нажать «Отправить».");
+      if (typeof window.gtag === "function" && CFG.ga) try { window.gtag("event", "whatsapp_click", { page_path: location.pathname, transport_type: "beacon" }); } catch (e) {}
+      location.href = waUrl(msg() + " Объект здесь: https://maps.google.com/?q=" + q);
+    }, function (err) {
+      geo.disabled = false;
+      say(err && err.code === 1
+        ? "Доступ к геолокации запрещён. Разрешите его в настройках браузера или напишите адрес в WhatsApp."
+        : "Не удалось определить место. Включите геолокацию на телефоне и попробуйте ещё раз.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  if (geo) geo.addEventListener("click", sendGeo);
+
+  /* ярлыки значка */
+  var act = new URLSearchParams(location.search).get("do");
+  if (act === "call") location.href = "tel:+" + (CFG.wan || "");
+  if (act === "geo") sendGeo();
+})();

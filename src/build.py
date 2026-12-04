@@ -8,7 +8,7 @@ from data import *
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VER = "0512260200"
+VER = "0512260230"
 TODAY = date.today().isoformat()
 E = lambda s: html.escape(str(s), quote=True)
 PAGES = []
@@ -478,7 +478,7 @@ def build_files():
              {"src": "/assets/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}, {"src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]
     (DIST / "site.webmanifest").write_text(json.dumps({"id": "/prilozhenie/", "name": f"{BRAND} — аренда автокранов", "short_name": BRAND, "lang": "ru", "dir": "ltr",
         "description": "Аренда автокранов 50–400 тонн по всему Казахстану: звонок, заявка в WhatsApp и геолокация объекта в один тап.",
-        "start_url": "/prilozhenie/?app=1", "scope": "/", "display": "standalone", "orientation": "portrait",
+        "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
         "background_color": "#0b0d0c", "theme_color": "#0b0d0c", "categories": ["business", "utilities"], "icons": icons,
         "shortcuts": [{"name": "Позвонить", "short_name": "Позвонить", "url": "/prilozhenie/?do=call", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]},
                       {"name": "Отправить геолокацию объекта", "short_name": "Геолокация", "url": "/prilozhenie/?do=geo", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]}]},

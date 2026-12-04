@@ -508,10 +508,7 @@ body.at-end .fab.on:hover,body.at-end .chat-o:hover{opacity:1}
 .inst-g b{display:block;font:700 18px/1.2 var(--hf);margin-bottom:10px}
 .inst-g p{margin:0;line-height:1.6;color:var(--mut)}
 .app-f li{font-size:17px}
-.is-app .hdr,.is-app .crumbs,.is-app .app-web,.is-app .ftr,.is-app .fab,.is-app .chat-o{display:none}
-.is-app .app-hero{min-height:100svh;display:flex;align-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 0 calc(24px + env(safe-area-inset-bottom,0px))}
-.is-app .app-act{grid-template-columns:minmax(0,1fr)}
-.is-app .app-act .btn{min-height:64px;font-size:18px}
+.is-app .app-web{display:none}
 @media (max-width:1023px){.inst-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:767px){
   .app-act{grid-template-columns:minmax(0,1fr)}

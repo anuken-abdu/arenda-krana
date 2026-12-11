@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Генератор сайта аренды автокранов: python3 src/build.py → dist/"""
-import html, json, re, shutil, sys
+import datetime, html, json, os, re, shutil, sys
 from datetime import date
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -8,7 +8,8 @@ from data import *
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VER = "0512260230"
+# версия файлов меняется с каждой выкладкой, чтобы браузеры и приложение сразу брали новые стили и скрипты
+VER = (os.environ.get("VERCEL_GIT_COMMIT_SHA") or datetime.datetime.now().strftime("%d%m%y%H%M"))[:10]
 TODAY = date.today().isoformat()
 E = lambda s: html.escape(str(s), quote=True)
 PAGES = []

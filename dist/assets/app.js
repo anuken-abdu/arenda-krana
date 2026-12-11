@@ -17,9 +17,41 @@
     var a = e.target.closest("a");
     if (!a) return;
     var h = a.getAttribute("href") || "";
-    if (h.indexOf("tel:") === 0) conv("call");
-    else if (h.indexOf("wa.me") > -1) conv("wa");
+    if (h.indexOf("tel:") === 0) { conv("call"); hit("call"); }
+    else if (h.indexOf("wa.me") > -1) { conv("wa"); hit("wa"); }
   });
+
+  /* ---------- отчёт о посетителях (Telegram и панель статистики) ---------- */
+  var API = CFG.api || "", T0 = Date.now(), sent = {};
+  function hit(t) {
+    try {
+      if (!API || navigator.webdriver) return;
+      var st = window.sessionStorage, ls = window.localStorage;
+      if (t === "pv") { if (st.getItem("_h1")) return; st.setItem("_h1", "1"); ls.setItem("_h1n", String((+ls.getItem("_h1n") || 0) + 1)); }
+      else { if (sent[t] && Date.now() - sent[t] < 60000) return; sent[t] = Date.now(); }
+      var q = {}, u = new URLSearchParams(location.search);
+      ["gclid", "gbraid", "wbraid", "utm_source", "utm_campaign", "source"].forEach(function (k) { var v = u.get(k); if (v) q[k] = v.slice(0, 80); });
+      if (t === "pv") st.setItem("_h1q", JSON.stringify({ q: q, r: document.referrer || "" }));
+      var first = {}; try { first = JSON.parse(st.getItem("_h1q") || "{}"); } catch (e) {}
+      var data = JSON.stringify({ t: t, p: location.pathname, r: first.r || document.referrer || "", q: first.q || q, n: +ls.getItem("_h1n") || 1, d: t === "pv" ? 0 : Math.round((Date.now() - T0) / 1000) });
+      if (navigator.sendBeacon) navigator.sendBeacon(API + "/api/hit/", new Blob([data], { type: "text/plain;charset=UTF-8" }));
+      else fetch(API + "/api/hit/", { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: data, keepalive: true });
+    } catch (e) {}
+  }
+  // «новый посетитель» засчитывается только после действия живого человека: роботы и превью ссылок не попадают в отчёты
+  (function () {
+    var done = false, moves = 0, evs = ["scroll", "pointerdown", "touchstart", "keydown", "mousemove", "wheel"];
+    function human(e) {
+      if (done) return;
+      if (e.type === "mousemove" && ++moves < 4) return;
+      if (e.type === "scroll" && (window.scrollY || 0) < 30) return;
+      if (Date.now() - T0 < 600) return;
+      done = true; evs.forEach(function (n) { window.removeEventListener(n, human, true); });
+      hit("pv");
+    }
+    evs.forEach(function (n) { window.addEventListener(n, human, { capture: true, passive: true }); });
+  })();
+  window.addEventListener("appinstalled", function () { hit("app"); });
 
   /* ---------- меню ---------- */
   var burger = $(".burger"), nav = $("#nav");
@@ -174,7 +206,7 @@
       .catch(function () { busy = false; wait.remove(); var r = local(q); hist.push({ role: "assistant", content: r.t }); reply(r); if (qbox) qbox.innerHTML = ""; });
   }
   function openChat() {
-    chat.hidden = false; if (opener) opener.hidden = true;
+    chat.hidden = false; if (opener) opener.hidden = true; hit("chat");
     if (!started) { started = true; add("Здравствуйте! Я ИИ-консультант. Помогу подобрать автокран 50–400 тонн, подскажу по оплате, площадке и документам. Что нужно поднять и в каком городе?", "b"); quick(["Сколько стоит?", "Какой кран выбрать?", "Оплата и юрлица", "Работаете в моём городе?", "Подготовка площадки", "Кран 400 тонн"]); }
     setTimeout(function () { var i = $("input", chat); if (i && window.innerWidth > 767) i.focus(); }, 50);
   }

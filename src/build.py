@@ -230,7 +230,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, prio="0.7", kw=""):
         bc = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE_URL + u} for i, (n, u) in enumerate(items)]}]
     org = {"@context": "https://schema.org", **ORG}
     ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in [org, *schemas, *bc])
-    cfg = json.dumps({"ga": GA_ID, "ads": GADS_ID, "call": GADS_CALL_LABEL, "wa": GADS_WA_LABEL, "wan": WA_NUMBER}, ensure_ascii=False)
+    cfg = json.dumps({"api": "https://arenda-krana-lake.vercel.app", "ga": GA_ID, "ads": GADS_ID, "call": GADS_CALL_LABEL, "wa": GADS_WA_LABEL, "wan": WA_NUMBER}, ensure_ascii=False)
     doc = f'''<!doctype html>
 <html lang="ru">
 <head>
@@ -464,7 +464,11 @@ def build_files():
     sm += [f"<url><loc>{SITE_URL}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>" for u, p, *_ in PAGES]
     (DIST / "sitemap.xml").write_text("\n".join(sm + ["</urlset>"]), encoding="utf-8")
     bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "YandexBot", "Bingbot"]
-    (DIST / "robots.txt").write_text("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text("".join(f"User-agent: {b}\nAllow: /\nDisallow: /stats/\n\n" for b in bots) + f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    # панель статистики (не индексируется, в карту сайта не входит)
+    (DIST / "stats").mkdir(parents=True, exist_ok=True)
+    names = json.dumps({u: t.split(" — ")[0].split(" | ")[0] for u, p, t, *_ in PAGES}, ensure_ascii=False)
+    (DIST / "stats" / "index.html").write_text((ROOT / "src" / "stats.html").read_text(encoding="utf-8").replace("/*PAGES*/{}", names), encoding="utf-8")
     llms = [f"# {BRAND} — аренда автокранов по всему Казахстану", "",
             f"> Аренда автокранов грузоподъёмностью 50, 70, 80, 100 и 400 тонн. Техника {', '.join(BRANDS)}. Работа по всему Казахстану.", "",
             f"- Телефон и WhatsApp: {PHONE_DISPLAY}", f"- Сайт: {SITE_URL}/", "",

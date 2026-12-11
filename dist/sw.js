@@ -1,6 +1,6 @@
 /* Аренда крана: офлайн-режим приложения. Версия кэша = VER из build.py */
 "use strict";
-var VER = "1112260536";
+var VER = "1112260539";
 var CACHE = "krn-" + VER;
 var APP = "/prilozhenie/";
 var CORE = [
